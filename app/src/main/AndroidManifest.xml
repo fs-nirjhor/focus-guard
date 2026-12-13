@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- No internet permission at all — app is 100% offline -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -17,8 +18,7 @@
         android:allowBackup="false"
         android:label="Focus Guard"
         android:theme="@style/Theme.FocusGuard"
-        android:supportsRtl="true"
-        xmlns:tools="http://schemas.android.com/tools">
+        android:supportsRtl="true">
 
         <!-- Clearly labeled, no disguised app identity -->
         <activity
