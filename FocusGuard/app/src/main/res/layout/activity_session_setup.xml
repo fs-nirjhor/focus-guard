@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="New focus session"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp" />
+
+    <EditText
+        android:id="@+id/inputName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Session name (e.g. Physics reading)" />
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Duration (minutes)" android:layout_marginTop="16dp" />
+    <EditText
+        android:id="@+id/inputDuration"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="number"
+        android:text="50" />
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Remind every (minutes)" android:layout_marginTop="16dp" />
+    <EditText
+        android:id="@+id/inputReminderInterval"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="number"
+        android:text="10" />
+
+    <CheckBox
+        android:id="@+id/checkRepeat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Repeat reminder until I stop"
+        android:checked="true"
+        android:layout_marginTop="8dp" />
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Alert type" android:layout_marginTop="16dp" />
+    <RadioGroup
+        android:id="@+id/radioAlertType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <RadioButton android:id="@+id/radioNotification" android:text="Notification" android:checked="true" />
+        <RadioButton android:id="@+id/radioSound" android:text="Sound" />
+        <RadioButton android:id="@+id/radioVibration" android:text="Vibration" />
+        <RadioButton android:id="@+id/radioFullScreen" android:text="Full-screen alarm" />
+    </RadioGroup>
+
+    <Button
+        android:id="@+id/btnChooseApps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Choose apps to watch (0 selected)" />
+
+    <Button
+        android:id="@+id/btnSave"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Save session" />
+</LinearLayout>
+</ScrollView>
