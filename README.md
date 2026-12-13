@@ -23,16 +23,16 @@
 
 ## Feature → Code Mapping
 
-| Feature | File |
-|---|---|
-| Blocked app detect করা | `service/AppMonitorAccessibilityService.kt` |
-| "কত মিনিট?" popup | `TimeLimitOverlayActivity.kt` |
-| Countdown + reminder/alarm | `service/FocusTimerService.kt` |
-| Session তৈরি (duration, interval, repeat, alert type, target apps) | `SessionSetupActivity.kt` |
-| App list থেকে target app বাছাই | `AppSelectionActivity.kt` |
-| Account (signup/login, প্রতিটার আলাদা .db file) | `data/AccountManager.kt`, `data/AppDatabase.kt` |
-| Dashboard (sessions, extra-time log) | `DashboardActivity.kt` |
-| Backup/Restore folder বেছে নেওয়া (cloud sync compatible) | `util/BackupHelper.kt`, `BackupActivity.kt` |
+| Feature                                                            | File                                            |
+| ------------------------------------------------------------------ | ----------------------------------------------- |
+| Blocked app detect করা                                             | `service/AppMonitorAccessibilityService.kt`     |
+| "কত মিনিট?" popup                                                  | `TimeLimitOverlayActivity.kt`                   |
+| Countdown + reminder/alarm                                         | `service/FocusTimerService.kt`                  |
+| Session তৈরি (duration, interval, repeat, alert type, target apps) | `SessionSetupActivity.kt`                       |
+| App list থেকে target app বাছাই                                     | `AppSelectionActivity.kt`                       |
+| Account (signup/login, প্রতিটার আলাদা .db file)                    | `data/AccountManager.kt`, `data/AppDatabase.kt` |
+| Dashboard (sessions, extra-time log)                               | `DashboardActivity.kt`                          |
+| Backup/Restore folder বেছে নেওয়া (cloud sync compatible)          | `util/BackupHelper.kt`, `BackupActivity.kt`     |
 
 ## যা Simplify করা হয়েছে (বাস্তব Android সীমাবদ্ধতার কারণে)
 
