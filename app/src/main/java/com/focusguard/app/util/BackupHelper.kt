@@ -3,29 +3,31 @@ package com.focusguard.app.util
 import android.content.Context
 import android.net.Uri
 import com.focusguard.app.data.AppDatabase
-import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
- * Copies an account's raw .db file to/from a user-chosen folder (SAF URI).
+ * Copies the single local .db file to/from a user-chosen folder (SAF URI).
  *
  * If that folder happens to be a locally installed cloud app's own sync
  * folder (Google Drive, OneDrive, Mega, Terabox, etc.), that app uploads
  * the copied file on its own — this app never makes a network call itself
- * and never requests internet permission.
+ * and never requests internet permission. Importing never touches the
+ * display name (ProfileManager), which is stored separately on purpose.
  */
 object BackupHelper {
 
-    /** Copies the given account's live .db file out to the folder the user picked. */
-    fun exportAccount(context: Context, username: String, destinationFolder: Uri): Result<String> {
+    fun exportData(context: Context, destinationFolder: Uri): Result<String> {
         return try {
-            val dbFile = AppDatabase.dbFile(context, username)
-            if (!dbFile.exists()) return Result.failure(IllegalStateException("No local data for this account yet"))
+            val dbFile = AppDatabase.dbFile(context)
+            if (!dbFile.exists()) return Result.failure(IllegalStateException("No data to back up yet"))
 
             val docFolder = androidx.documentfile.provider.DocumentFile.fromTreeUri(context, destinationFolder)
                 ?: return Result.failure(IllegalStateException("Could not open the chosen folder"))
 
-            val fileName = "${username}.focusguard.db"
-            docFolder.findFile(fileName)?.delete()
+            val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
+            val fileName = "focusguard-backup-$stamp.db"
             val target = docFolder.createFile("application/octet-stream", fileName)
                 ?: return Result.failure(IllegalStateException("Could not create the backup file"))
 
@@ -38,22 +40,15 @@ object BackupHelper {
         }
     }
 
-    /** Imports a previously exported .db file (picked by the user) as a local account. */
-    fun importAccount(context: Context, sourceFileUri: Uri, usernameOverride: String?): Result<String> {
+    fun importData(context: Context, sourceFileUri: Uri): Result<Unit> {
         return try {
-            val rawName = usernameOverride?.takeIf { it.isNotBlank() }
-                ?: (sourceFileUri.lastPathSegment ?: "imported")
-                    .substringAfterLast('/')
-                    .removeSuffix(".focusguard.db")
-                    .removeSuffix(".db")
-
-            val target = AppDatabase.dbFile(context, rawName)
+            val target = AppDatabase.dbFile(context)
+            AppDatabase.resetInstance() // close any open connection before overwriting the file
             target.parentFile?.mkdirs()
             context.contentResolver.openInputStream(sourceFileUri)?.use { input ->
                 target.outputStream().use { out -> input.copyTo(out) }
             } ?: return Result.failure(IllegalStateException("Could not read the selected file"))
-
-            Result.success(rawName)
+            Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
         }

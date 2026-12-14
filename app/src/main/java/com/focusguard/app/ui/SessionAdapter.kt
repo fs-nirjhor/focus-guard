@@ -5,10 +5,14 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.focusguard.app.data.FocusSession
 import com.focusguard.app.databinding.ItemSessionBinding
+import com.focusguard.app.service.FocusTimerService
 
 class SessionAdapter(
     private val sessions: MutableList<FocusSession>,
     private val onActivate: (FocusSession) -> Unit,
+    private val onPause: (FocusSession) -> Unit,
+    private val onResume: (FocusSession) -> Unit,
+    private val onEdit: (FocusSession) -> Unit,
     private val onDelete: (FocusSession) -> Unit
 ) : RecyclerView.Adapter<SessionAdapter.VH>() {
 
@@ -21,12 +25,39 @@ class SessionAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val session = sessions[position]
-        holder.binding.txtName.text = session.name
+        val context = holder.itemView.context
         val targetCount = session.targetPackages.split(",").filter { it.isNotBlank() }.size
+
+        holder.binding.txtName.text = session.name
+        val scheduleText = if (session.scheduleEnabled)
+            " · starts at ${String.format("%02d:%02d", session.scheduleHour, session.scheduleMinute)}" else ""
         holder.binding.txtDetails.text =
             "${session.durationMinutes} min · reminder every ${session.reminderIntervalMinutes} min · " +
-            "$targetCount app(s) watched · ${session.alertType}"
-        holder.binding.btnActivate.setOnClickListener { onActivate(session) }
+            "$targetCount app(s) · ${session.alertTypes.replace(",", ", ")}$scheduleText"
+
+        val isActiveSession = FocusTimerService.activeSessionId(context) == session.id
+        val isRunning = isActiveSession && FocusTimerService.isSessionActive(context)
+        val isPaused = isActiveSession && FocusTimerService.isSessionPaused(context)
+
+        holder.binding.txtActiveBadge.visibility = if (isRunning || isPaused) android.view.View.VISIBLE else android.view.View.GONE
+        holder.binding.txtActiveBadge.text = if (isRunning) "● Active now" else if (isPaused) "❚❚ Paused" else ""
+
+        when {
+            isRunning -> {
+                holder.binding.btnPrimaryAction.text = "Pause"
+                holder.binding.btnPrimaryAction.setOnClickListener { onPause(session) }
+            }
+            isPaused -> {
+                holder.binding.btnPrimaryAction.text = "Resume"
+                holder.binding.btnPrimaryAction.setOnClickListener { onResume(session) }
+            }
+            else -> {
+                holder.binding.btnPrimaryAction.text = "Activate"
+                holder.binding.btnPrimaryAction.setOnClickListener { onActivate(session) }
+            }
+        }
+
+        holder.binding.btnEdit.setOnClickListener { onEdit(session) }
         holder.binding.btnDelete.setOnClickListener { onDelete(session) }
     }
 

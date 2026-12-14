@@ -1,0 +1,11 @@
+<resources>
+    <color name="primary">#66BB6A</color>
+    <color name="primary_variant">#2E7D32</color>
+    <color name="secondary">#4DB6AC</color>
+    <color name="accent">#FFAB91</color>
+    <color name="background">#121212</color>
+    <color name="surface">#1E1E1E</color>
+    <color name="on_surface">#ECECEC</color>
+    <color name="on_surface_muted">#A0A0A0</color>
+    <color name="danger">#EF9A9A</color>
+</resources>

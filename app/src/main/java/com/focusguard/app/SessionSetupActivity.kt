@@ -1,20 +1,28 @@
 package com.focusguard.app
 
 import android.app.Activity
+import android.app.TimePickerDialog
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import com.focusguard.app.data.AccountManager
+import com.focusguard.app.data.AppDatabase
 import com.focusguard.app.data.FocusSession
 import com.focusguard.app.databinding.ActivitySessionSetupBinding
+import com.focusguard.app.service.SessionScheduler
 import kotlinx.coroutines.launch
+import java.util.Calendar
+import java.util.Locale
 
+/** Used for both creating a new session and editing an existing one (pass EXTRA_SESSION_ID to edit). */
 class SessionSetupActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySessionSetupBinding
     private var selectedPackages: List<String> = emptyList()
+    private var editingSessionId: Long = -1L
+    private var scheduleHour = 9
+    private var scheduleMinute = 0
 
     private val appPickerLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -28,6 +36,26 @@ class SessionSetupActivity : AppCompatActivity() {
         binding = ActivitySessionSetupBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        editingSessionId = intent.getLongExtra(EXTRA_SESSION_ID, -1L)
+        if (editingSessionId != -1L) {
+            binding.txtTitle.text = "Edit focus session"
+            binding.btnSave.text = "Save changes"
+            loadForEdit(editingSessionId)
+        }
+
+        binding.checkSchedule.setOnCheckedChangeListener { _, checked ->
+            binding.btnPickTime.visibility = if (checked) android.view.View.VISIBLE else android.view.View.GONE
+            binding.txtScheduleNote.visibility = if (checked) android.view.View.VISIBLE else android.view.View.GONE
+        }
+
+        binding.btnPickTime.setOnClickListener {
+            TimePickerDialog(this, { _, hour, minute ->
+                scheduleHour = hour
+                scheduleMinute = minute
+                binding.btnPickTime.text = "Set time — ${formatClock(hour, minute)}"
+            }, scheduleHour, scheduleMinute, false).show()
+        }
+
         binding.btnChooseApps.setOnClickListener {
             val intent = Intent(this, AppSelectionActivity::class.java)
                 .putStringArrayListExtra(AppSelectionActivity.EXTRA_PRESELECTED, ArrayList(selectedPackages))
@@ -35,6 +63,40 @@ class SessionSetupActivity : AppCompatActivity() {
         }
 
         binding.btnSave.setOnClickListener { saveSession() }
+    }
+
+    private fun loadForEdit(id: Long) {
+        lifecycleScope.launch {
+            val db = AppDatabase.get(this@SessionSetupActivity)
+            val session = db.sessionDao().getSession(id) ?: return@launch
+            binding.inputName.setText(session.name)
+            binding.inputDuration.setText(session.durationMinutes.toString())
+            binding.inputReminderInterval.setText(session.reminderIntervalMinutes.toString())
+            binding.checkRepeat.isChecked = session.repeatReminder
+
+            val types = session.alertTypes.split(",")
+            binding.checkNotification.isChecked = types.contains("NOTIFICATION")
+            binding.checkSound.isChecked = types.contains("SOUND")
+            binding.checkVibration.isChecked = types.contains("VIBRATION")
+            binding.checkFullScreen.isChecked = types.contains("FULL_SCREEN")
+
+            binding.checkSchedule.isChecked = session.scheduleEnabled
+            scheduleHour = session.scheduleHour
+            scheduleMinute = session.scheduleMinute
+            binding.btnPickTime.text = "Set time — ${formatClock(scheduleHour, scheduleMinute)}"
+            binding.btnPickTime.visibility = if (session.scheduleEnabled) android.view.View.VISIBLE else android.view.View.GONE
+            binding.txtScheduleNote.visibility = binding.btnPickTime.visibility
+
+            selectedPackages = session.targetPackages.split(",").filter { it.isNotBlank() }
+            binding.btnChooseApps.text = "Choose apps to watch (${selectedPackages.size} selected)"
+        }
+    }
+
+    private fun formatClock(hour: Int, minute: Int): String {
+        val cal = Calendar.getInstance()
+        cal.set(Calendar.HOUR_OF_DAY, hour)
+        cal.set(Calendar.MINUTE, minute)
+        return java.text.SimpleDateFormat("h:mm a", Locale.getDefault()).format(cal.time)
     }
 
     private fun saveSession() {
@@ -51,27 +113,46 @@ class SessionSetupActivity : AppCompatActivity() {
             return
         }
 
-        val alertType = when {
-            binding.radioSound.isChecked -> "SOUND"
-            binding.radioVibration.isChecked -> "VIBRATION"
-            binding.radioFullScreen.isChecked -> "FULL_SCREEN"
-            else -> "NOTIFICATION"
-        }
+        val alertTypes = mutableListOf<String>()
+        if (binding.checkNotification.isChecked) alertTypes.add("NOTIFICATION")
+        if (binding.checkSound.isChecked) alertTypes.add("SOUND")
+        if (binding.checkVibration.isChecked) alertTypes.add("VIBRATION")
+        if (binding.checkFullScreen.isChecked) alertTypes.add("FULL_SCREEN")
+        if (alertTypes.isEmpty()) alertTypes.add("NOTIFICATION")
+
+        val scheduleEnabled = binding.checkSchedule.isChecked
 
         lifecycleScope.launch {
-            val db = AccountManager.currentDatabase(this@SessionSetupActivity) ?: return@launch
-            db.sessionDao().insertSession(
-                FocusSession(
-                    name = name,
-                    durationMinutes = duration,
-                    reminderIntervalMinutes = reminderInterval,
-                    repeatReminder = binding.checkRepeat.isChecked,
-                    alertType = alertType,
-                    targetPackages = selectedPackages.joinToString(",")
-                )
+            val db = AppDatabase.get(this@SessionSetupActivity)
+            val session = FocusSession(
+                id = if (editingSessionId != -1L) editingSessionId else 0,
+                name = name,
+                durationMinutes = duration,
+                reminderIntervalMinutes = reminderInterval,
+                repeatReminder = binding.checkRepeat.isChecked,
+                alertTypes = alertTypes.joinToString(","),
+                targetPackages = selectedPackages.joinToString(","),
+                scheduleEnabled = scheduleEnabled,
+                scheduleHour = scheduleHour,
+                scheduleMinute = scheduleMinute
             )
-            db.close()
+            val id = if (editingSessionId != -1L) {
+                db.sessionDao().updateSession(session)
+                editingSessionId
+            } else {
+                db.sessionDao().insertSession(session)
+            }
+
+            if (scheduleEnabled) {
+                SessionScheduler.schedule(this@SessionSetupActivity, id, scheduleHour, scheduleMinute)
+            } else {
+                SessionScheduler.cancel(this@SessionSetupActivity, id)
+            }
             finish()
         }
+    }
+
+    companion object {
+        const val EXTRA_SESSION_ID = "extra_session_id"
     }
 }

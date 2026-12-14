@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/background">
 
 <LinearLayout
     android:layout_width="match_parent"
@@ -10,11 +11,13 @@
     android:padding="24dp">
 
     <TextView
+        android:id="@+id/txtTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="New focus session"
         android:textSize="22sp"
         android:textStyle="bold"
+        android:textColor="@color/on_surface"
         android:layout_marginBottom="16dp" />
 
     <EditText
@@ -24,7 +27,7 @@
         android:hint="Session name (e.g. Physics reading)" />
 
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="Duration (minutes)" android:layout_marginTop="16dp" />
+        android:text="Duration (minutes)" android:layout_marginTop="16dp" android:textColor="@color/on_surface" />
     <EditText
         android:id="@+id/inputDuration"
         android:layout_width="match_parent"
@@ -33,7 +36,7 @@
         android:text="50" />
 
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="Remind every (minutes)" android:layout_marginTop="16dp" />
+        android:text="Remind every (minutes)" android:layout_marginTop="16dp" android:textColor="@color/on_surface" />
     <EditText
         android:id="@+id/inputReminderInterval"
         android:layout_width="match_parent"
@@ -50,16 +53,32 @@
         android:layout_marginTop="8dp" />
 
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="Alert type" android:layout_marginTop="16dp" />
-    <RadioGroup
-        android:id="@+id/radioAlertType"
+        android:text="Alert type (choose any combination)" android:layout_marginTop="16dp" android:textColor="@color/on_surface" />
+    <CheckBox android:id="@+id/checkNotification" android:text="Notification" android:checked="true" />
+    <CheckBox android:id="@+id/checkSound" android:text="Sound" />
+    <CheckBox android:id="@+id/checkVibration" android:text="Vibration" />
+    <CheckBox android:id="@+id/checkFullScreen" android:text="Full-screen alarm" />
+
+    <CheckBox
+        android:id="@+id/checkSchedule"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Start automatically at a set time each day"
+        android:layout_marginTop="16dp" />
+    <Button
+        android:id="@+id/btnPickTime"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-        <RadioButton android:id="@+id/radioNotification" android:text="Notification" android:checked="true" />
-        <RadioButton android:id="@+id/radioSound" android:text="Sound" />
-        <RadioButton android:id="@+id/radioVibration" android:text="Vibration" />
-        <RadioButton android:id="@+id/radioFullScreen" android:text="Full-screen alarm" />
-    </RadioGroup>
+        android:layout_height="wrap_content"
+        android:text="Set time — 9:00 AM"
+        android:visibility="gone" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Approximate — Android may trigger it up to a couple of minutes after the set time to save battery."
+        android:textSize="12sp"
+        android:textColor="@color/on_surface_muted"
+        android:id="@+id/txtScheduleNote"
+        android:visibility="gone" />
 
     <Button
         android:id="@+id/btnChooseApps"

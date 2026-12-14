@@ -1,48 +1,63 @@
 # Focus Guard — Study Focus Android App
 
-একটা offline Android app, যেটা distraction app (YouTube, Facebook, ইত্যাদি) খোলার সময় কতক্ষণ ব্যবহার করবেন তা জিজ্ঞেস করে, সময় শেষে reminder/alarm দেয়, এবং সব data local account file-এ রাখে।
+একটা offline Android app, যেটা distraction app (YouTube, Facebook, ইত্যাদি) খোলার সময় কতক্ষণ ব্যবহার করবেন তা জিজ্ঞেস করে, সময় শেষে reminder/alarm দেয়, এবং সব data এক local file-এ রাখে।
 
-## এই Project Open করবেন কীভাবে
+## ⚠️ আপডেট করার আগে
 
-1. [Android Studio](https://developer.android.com/studio) ইনস্টল করুন (ইন্টারনেট দরকার, Gradle dependency download করার জন্য)
-2. `File → Open` দিয়ে এই `FocusGuard` ফোল্ডারটা খুলুন
-3. Gradle sync শেষ হওয়া পর্যন্ত অপেক্ষা করুন (প্রথমবার কিছুক্ষণ সময় লাগতে পারে)
-4. একটা Android ফোন (USB debugging অন) বা emulator কানেক্ট করে ▶ Run চাপুন
+এই ভার্সনে login/signup পুরো সরিয়ে ফেলা হয়েছে (শুধু নাম থাকবে), যার জন্য ডাটাবেস স্কিমা বদলেছে। **আগের ভার্সনের APK থেকে যদি কিছু গুরুত্বপূর্ণ data থাকে, নতুনটা install করার আগে Settings → Export করে ব্যাকআপ নিয়ে রাখুন** — আপডেটের ফলে পুরোনো data রিসেট হয়ে যাবে।
 
-> এই sandbox-এ Android SDK বা ইন্টারনেট না থাকায় এখানে build/compile করে দেখানো সম্ভব হয়নি — কোডটা সঠিকভাবে লেখা, কিন্তু Android Studio-তে প্রথমবার sync করার সময় কোনো ছোটখাটো syntax ভুল থাকলে সেটা ঠিক করা লাগতে পারে।
+## GitHub repo আপডেট করবেন কীভাবে
+
+আগের সব ফাইল মুছে এই পুরো project আবার আপলোড করুন (অনেক ফাইল যোগ/সরানো হয়েছে, তাই partial update না করে পুরোটাই বদলানো নিরাপদ):
+
+1. আপনার GitHub repo-তে যান, root-এর সব ফাইল/ফোল্ডার select করে **delete** করুন
+2. এই ZIP নিজের কম্পিউটারে unzip করুন
+3. `FocusGuard` ফোল্ডারের **ভেতরের** সবকিছু (settings.gradle, build.gradle, app/, gradle/, .github/, README.md সহ) repo-র root-এ আপলোড করুন — বাইরের `FocusGuard` ফোল্ডারটা নয়
+4. Commit করলেই GitHub Actions নিজে থেকে build শুরু করবে (Actions ট্যাব থেকে progress দেখা যাবে)
+5. Build শেষ হলে সেই run-এর **Artifacts** সেকশন থেকে `app-debug` ZIP ডাউনলোড করুন — ভেতরে `.apk` ফাইল পাবেন
+
+`.github/workflows/build.yml` এখন এই ZIP-এর ভেতরেই আছে, আগের troubleshooting-এ পাওয়া সব fix (buildscript repositories, Gradle 8.4) আগে থেকেই বসানো।
 
 ## App প্রথমবার চালু করার পর
 
-1. **Signup** করে account বানান (username + password)
-2. Dashboard থেকে **"Enable Accessibility permission"** চাপুন → System Settings-এ গিয়ে Focus Guard অন করুন (এটা Android-এর নিজস্ব নিয়ম, user নিজে manually অন করতে হয়, hide করে রাখা যায় না — এটাই transparent approach)
-3. **"+ New focus session"** দিয়ে একটা session বানান:
-   - নাম, duration, reminder interval, repeat on/off, alert type
-   - কোন কোন app watch/block করবেন বেছে নিন
-4. Session **Activate** করুন
-5. এখন থেকে বেছে নেওয়া app খুললেই popup আসবে — কত মিনিট ব্যবহার করবেন জিজ্ঞেস করবে, সময় শেষ হলে notification আসবে
+1. নাম লিখুন (বা আগের backup থেকে **Import** করুন)
+2. একে একে Notification, Accessibility, "Display over other apps", এবং (ঐচ্ছিক) Battery optimization — এই permission গুলো চাওয়া হবে
+3. **Sessions** ট্যাবে "+ New focus session" দিয়ে একটা session বানান:
+   - নাম, duration, reminder interval, repeat on/off
+   - Alert type (একাধিক বেছে নেওয়া যায়: Notification/Sound/Vibration/Full-screen)
+   - চাইলে প্রতিদিন নির্দিষ্ট সময়ে (যেমন 9:30 AM) automatically শুরু হওয়ার শিডিউল
+   - App selection পেজে সার্চ করুন, বা "+ Social media"/"+ Games" প্রিসেট দিয়ে একসাথে বেছে নিন
+4. Session **Activate** করুন (বা শিডিউল করা থাকলে এমনিতেই চালু হবে)
+5. বেছে নেওয়া app খুললেই popup আসবে — কত মিনিট ব্যবহার করবেন জিজ্ঞেস করবে
+6. Active session চলাকালীন **Pause/Resume** এবং **Edit** করা যায়
+7. **History** ট্যাবে সর্বশেষ ১০০টা activation-এর রেকর্ড দেখা যাবে
+8. **Settings** ট্যাবে নাম বদলানো, Theme (Light/Dark/System), permission আবার check করা, এবং Export/Import — সব এক জায়গায়
 
 ## Feature → Code Mapping
 
-| Feature                                                            | File                                            |
-| ------------------------------------------------------------------ | ----------------------------------------------- |
-| Blocked app detect করা                                             | `service/AppMonitorAccessibilityService.kt`     |
-| "কত মিনিট?" popup                                                  | `TimeLimitOverlayActivity.kt`                   |
-| Countdown + reminder/alarm                                         | `service/FocusTimerService.kt`                  |
-| Session তৈরি (duration, interval, repeat, alert type, target apps) | `SessionSetupActivity.kt`                       |
-| App list থেকে target app বাছাই                                     | `AppSelectionActivity.kt`                       |
-| Account (signup/login, প্রতিটার আলাদা .db file)                    | `data/AccountManager.kt`, `data/AppDatabase.kt` |
-| Dashboard (sessions, extra-time log)                               | `DashboardActivity.kt`                          |
-| Backup/Restore folder বেছে নেওয়া (cloud sync compatible)          | `util/BackupHelper.kt`, `BackupActivity.kt`     |
+| Feature | File |
+|---|---|
+| Light/Dark/System theme | `FocusGuardApp.kt`, `data/ProfileManager.kt`, `res/values(-night)/colors.xml` |
+| App logo (shield + check, vector, কোনো bitmap লাগেনি) | `res/drawable/ic_launcher_*.xml`, `res/mipmap-anydpi-v26/` |
+| তিনটা ট্যাব (Sessions/History/Settings) | `DashboardActivity.kt`, `res/menu/bottom_nav_menu.xml` |
+| App selection: সার্চ, Select all, Social/Games প্রিসেট | `AppSelectionActivity.kt`, `ui/InstalledAppAdapter.kt` |
+| Multi-select alert type | `SessionSetupActivity.kt`, `service/FocusTimerService.kt` |
+| Active session: Edit/Pause/Resume | `ui/SessionAdapter.kt`, `ui/SessionsFragment.kt` |
+| সব permission একে একে চাওয়া | `PermissionsActivity.kt` |
+| Clock-wise schedule (9:30 AM স্টাইল) | `SessionSetupActivity.kt` (TimePickerDialog), `service/SessionScheduler.kt`, `service/SessionAlarmReceiver.kt`, `service/BootReceiver.kt` |
+| History সর্বোচ্চ ১০০ | `data/Daos.kt` (`enforceHistoryLimit`), `ui/HistoryFragment.kt` |
+| Login/Signup বাদ, শুধু নাম/Import | `WelcomeActivity.kt`, `data/ProfileManager.kt` |
+| Bug fix: delete করার পরও session চলতে থাকা | `service/FocusTimerService.kt` (`stopAndClear`), `ui/SessionsFragment.kt` (`deleteSession`) |
 
-## যা Simplify করা হয়েছে (বাস্তব Android সীমাবদ্ধতার কারণে)
+## যা Simplify করা হয়েছে
 
-- SQLite database সরাসরি একটা cloud folder (content:// URI)-তে রাখা Android-এ সম্ভব না — তাই প্রতিটা account-এর DB app-এর নিজের internal storage-এ `username.db` নামে থাকে (এটাই সত্যিকারের "আলাদা ফাইল"), আর **Export** বাটন দিয়ে সেই ফাইলটা যেকোনো folder-এ কপি করা যায়।
-- Password SHA-256 + salt দিয়ে hash করে রাখা হয় — production-এর জন্য bcrypt/Argon2-এ upgrade করা ভালো।
-- App blocking "soft" — user চাইলে আবার সময় চাইতে পারে (hard block না, impulsive scrolling আটকানোর জন্য friction তৈরি করে)।
+- **Schedule সময়** ঠিক সেকেন্ডে না হয়ে ১-২ মিনিট flexible — Android-এর "exact alarm" permission এড়াতে ইচ্ছাকৃতভাবে এভাবে রাখা হয়েছে (ব্যাটারি সাশ্রয়ী)।
+- DB একটাই ফাইল (`focusguard.db`), কারণ এখন একটা ডিভাইসে একটাই প্রোফাইল। নাম আলাদাভাবে SharedPreferences-এ থাকে, তাই backup import করলে নাম বদলায় না।
+- Social/Games প্রিসেট অ্যাপের নিজস্ব Android category + পরিচিত প্যাকেজ-নামের তালিকা মিলিয়ে কাজ করে — ১০০% সব অ্যাপ ধরতে নাও পারে, প্রয়োজনে ম্যানুয়ালি যোগ করা যাবে।
+- Full-screen alarm lock screen-এর উপর দেখাতে পারে, কিন্তু device-ভেদে (OEM battery restriction) কিছুটা আচরণ ভিন্ন হতে পারে।
 
 ## পরের ধাপে যোগ করা যায়
 
-- Full-screen alarm UI (এখন শুধু notification)
 - Dashboard-এ daily/weekly usage chart
 - Pomodoro-type ready preset
 - Streak tracking

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="One-time setup"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Focus Guard needs these to actually watch and block apps. You stay in control — each one is a normal Android permission screen."
+        android:textColor="@color/on_surface_muted"
+        android:layout_marginBottom="20dp" />
+
+    <!-- Notifications -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Notifications" android:textStyle="bold" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="So reminders and \"time's up\" alerts can reach you." android:textColor="@color/on_surface_muted" android:layout_marginBottom="6dp" />
+    <Button android:id="@+id/btnNotif" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <!-- Accessibility -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Accessibility access" android:textStyle="bold" android:layout_marginTop="16dp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="So the app can tell when a watched app is opened. Must be turned on manually in Android Settings." android:textColor="@color/on_surface_muted" android:layout_marginBottom="6dp" />
+    <Button android:id="@+id/btnAccessibility" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <!-- Overlay -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Display over other apps" android:textStyle="bold" android:layout_marginTop="16dp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="So the \"how many minutes?\" prompt can appear on top of the app you just opened." android:textColor="@color/on_surface_muted" android:layout_marginBottom="6dp" />
+    <Button android:id="@+id/btnOverlay" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <!-- Battery -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Battery optimization" android:textStyle="bold" android:layout_marginTop="16dp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Optional, but recommended — otherwise Android may stop the timer/reminder service in the background." android:textColor="@color/on_surface_muted" android:layout_marginBottom="6dp" />
+    <Button android:id="@+id/btnBattery" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <Button
+        android:id="@+id/btnContinue"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Continue to Focus Guard" />
+</LinearLayout>
+</ScrollView>

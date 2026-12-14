@@ -4,22 +4,26 @@ import android.app.*
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.media.RingtoneManager
 import android.os.Build
 import android.os.CountDownTimer
 import android.os.IBinder
+import android.os.Vibrator
+import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
-import com.focusguard.app.LoginActivity
-import com.focusguard.app.data.AccountManager
+import com.focusguard.app.AlarmFullScreenActivity
+import com.focusguard.app.data.AppDatabase
 import com.focusguard.app.data.ExtraTimeRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Runs a countdown while the user has an active time grant for a blocked
- * app, and fires a reminder/alarm when it ends. Grants are kept in memory
- * (cleared if the service is killed) plus a small SharedPreferences record
- * so the Accessibility Service can check them without binding.
+ * Runs a countdown while the user has an active time grant for a watched
+ * app, and fires the chosen alert(s) when it ends. Runtime state (which
+ * session is active/paused, its target packages, live per-app grants) is
+ * kept in SharedPreferences so the Accessibility Service can read it
+ * without binding to this service.
  */
 class FocusTimerService : Service() {
 
@@ -34,14 +38,10 @@ class FocusTimerService : Service() {
         startForeground(NOTIF_ID_FOREGROUND, buildForegroundNotification(pkg, minutes))
         grant(this, pkg, minutes)
 
-        if (minutes > 1) {
+        if (minutes > 0) {
             scope.launch {
-                AccountManager.currentDatabase(this@FocusTimerService)?.let { db ->
-                    db.usageDao().insertExtraTimeRequest(
-                        ExtraTimeRequest(packageName = pkg, minutesGranted = minutes)
-                    )
-                    db.close()
-                }
+                val db = AppDatabase.get(this@FocusTimerService)
+                db.usageDao().insertExtraTimeRequest(ExtraTimeRequest(packageName = pkg, minutesGranted = minutes))
             }
         }
 
@@ -62,31 +62,59 @@ class FocusTimerService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Focus Guard")
             .setContentText("$minutes min timer running for ${appLabel(pkg)}")
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(com.focusguard.app.R.drawable.ic_notification)
             .setOngoing(true)
             .build()
     }
 
     private fun fireExpiryAlert(pkg: String) {
         ensureChannel()
-        val openAppIntent = Intent(this, LoginActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        val alertTypes = activeAlertTypes(this)
+
+        if (alertTypes.contains("FULL_SCREEN")) {
+            val fullScreenIntent = Intent(this, AlarmFullScreenActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(AlarmFullScreenActivity.EXTRA_APP_LABEL, appLabel(pkg))
+            }
+            startActivity(fullScreenIntent)
         }
+
+        if (alertTypes.contains("VIBRATION")) {
+            vibrate()
+        }
+
+        // Baseline notification always shown; "SOUND" adds an alarm-style sound to it.
         val pendingIntent = PendingIntent.getActivity(
-            this, pkg.hashCode(), openAppIntent,
+            this, pkg.hashCode(),
+            Intent(this, com.focusguard.app.DashboardActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Time's up")
             .setContentText("Your time for ${appLabel(pkg)} has ended.")
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(com.focusguard.app.R.drawable.ic_notification)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .build()
-        getSystemService(NotificationManager::class.java)
-            .notify(pkg.hashCode(), notification)
+        if (alertTypes.contains("SOUND")) {
+            builder.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
+        }
+        getSystemService(NotificationManager::class.java).notify(pkg.hashCode(), builder.build())
+    }
+
+    private fun vibrate() {
+        val pattern = longArrayOf(0, 400, 200, 400)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val vm = getSystemService(VibratorManager::class.java)
+            vm?.defaultVibrator?.vibrate(android.os.VibrationEffect.createWaveform(pattern, -1))
+        } else {
+            @Suppress("DEPRECATION")
+            val v = getSystemService(Vibrator::class.java)
+            v?.vibrate(android.os.VibrationEffect.createWaveform(pattern, -1))
+        }
     }
 
     private fun appLabel(pkg: String): String = try {
@@ -130,23 +158,53 @@ class FocusTimerService : Service() {
             prefs(context).edit().remove("grant_$pkg").apply()
         }
 
-        fun hasActiveGrant(context: Context, pkg: String): Boolean {
-            val expiresAt = prefs(context).getLong("grant_$pkg", 0L)
-            return expiresAt > System.currentTimeMillis()
+        fun hasActiveGrant(context: Context, pkg: String): Boolean =
+            prefs(context).getLong("grant_$pkg", 0L) > System.currentTimeMillis()
+
+        // ---- Session runtime state ----
+
+        fun isSessionActive(context: Context): Boolean = prefs(context).getBoolean("session_active", false)
+        fun isSessionPaused(context: Context): Boolean = prefs(context).getBoolean("session_paused", false)
+        fun activeSessionId(context: Context): Long = prefs(context).getLong("active_session_id", -1L)
+
+        /** Marks a session as the running one, with its watch-list and alert types. */
+        fun activate(context: Context, sessionId: Long, packages: Set<String>, alertTypes: Set<String>) {
+            prefs(context).edit()
+                .putLong("active_session_id", sessionId)
+                .putBoolean("session_active", true)
+                .putBoolean("session_paused", false)
+                .putStringSet("target_packages", packages)
+                .putStringSet("alert_types", alertTypes)
+                .apply()
         }
 
-        fun isSessionActive(context: Context): Boolean =
-            prefs(context).getBoolean("session_active", false)
-
-        fun setSessionActive(context: Context, active: Boolean) {
-            prefs(context).edit().putBoolean("session_active", active).apply()
+        fun pause(context: Context) {
+            prefs(context).edit().putBoolean("session_active", false).putBoolean("session_paused", true).apply()
         }
 
-        fun setTargetPackages(context: Context, packages: Set<String>) {
-            prefs(context).edit().putStringSet("target_packages", packages).apply()
+        fun resume(context: Context) {
+            prefs(context).edit().putBoolean("session_active", true).putBoolean("session_paused", false).apply()
+        }
+
+        /** Fully stops enforcement — used on delete, and on pause-then-delete, so blocking can't outlive its session. */
+        fun stopAndClear(context: Context, sessionId: Long) {
+            if (activeSessionId(context) != sessionId) return
+            val packages = prefs(context).getStringSet("target_packages", emptySet()) ?: emptySet()
+            packages.forEach { clearGrant(context, it) }
+            prefs(context).edit()
+                .remove("active_session_id")
+                .putBoolean("session_active", false)
+                .putBoolean("session_paused", false)
+                .remove("target_packages")
+                .remove("alert_types")
+                .apply()
+            context.stopService(Intent(context, FocusTimerService::class.java))
         }
 
         fun isTargetPackage(context: Context, pkg: String): Boolean =
             prefs(context).getStringSet("target_packages", emptySet())?.contains(pkg) ?: false
+
+        fun activeAlertTypes(context: Context): Set<String> =
+            prefs(context).getStringSet("alert_types", setOf("NOTIFICATION")) ?: setOf("NOTIFICATION")
     }
 }

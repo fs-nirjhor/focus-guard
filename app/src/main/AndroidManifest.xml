@@ -13,16 +13,19 @@
         tools:ignore="QueryAllPackagesPermission" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
+        android:name=".FocusGuardApp"
         android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="Focus Guard"
         android:theme="@style/Theme.FocusGuard"
         android:supportsRtl="true">
 
-        <!-- Clearly labeled, no disguised app identity -->
         <activity
-            android:name=".LoginActivity"
+            android:name=".WelcomeActivity"
             android:exported="true"
             android:label="Focus Guard">
             <intent-filter>
@@ -31,9 +34,9 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".SignupActivity" android:label="Create Account" android:exported="false" />
+        <activity android:name=".PermissionsActivity" android:label="Setup" android:exported="false" />
         <activity android:name=".DashboardActivity" android:label="Focus Guard" android:exported="false" />
-        <activity android:name=".SessionSetupActivity" android:label="New Focus Session" android:exported="false" />
+        <activity android:name=".SessionSetupActivity" android:label="Focus session" android:exported="false" />
         <activity android:name=".AppSelectionActivity" android:label="Choose Apps" android:exported="false" />
         <activity
             android:name=".TimeLimitOverlayActivity"
@@ -42,7 +45,11 @@
             android:theme="@style/Theme.FocusGuard.Dialog"
             android:excludeFromRecents="true"
             android:launchMode="singleTask" />
-        <activity android:name=".BackupActivity" android:label="Backup &amp; Restore" android:exported="false" />
+        <activity
+            android:name=".AlarmFullScreenActivity"
+            android:label="Time's up"
+            android:exported="false"
+            android:excludeFromRecents="true" />
 
         <service
             android:name=".service.AppMonitorAccessibilityService"
@@ -62,8 +69,16 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Shows a visible countdown while the user has chosen to use a blocked app for a limited time" />
+                android:value="Shows a visible countdown while the user has chosen to use a watched app for a limited time" />
         </service>
+
+        <receiver android:name=".service.SessionAlarmReceiver" android:exported="false" />
+
+        <receiver android:name=".service.BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 </manifest>

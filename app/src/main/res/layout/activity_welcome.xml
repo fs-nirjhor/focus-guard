@@ -4,49 +4,49 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="32dp">
+    android:padding="32dp"
+    android:background="@color/background">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Create account"
-        android:textSize="24sp"
+        android:text="Focus Guard"
+        android:textSize="30sp"
         android:textStyle="bold"
+        android:textColor="@color/primary"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="What should we call you?"
+        android:textColor="@color/on_surface_muted"
         android:layout_marginBottom="24dp" />
 
     <EditText
-        android:id="@+id/inputUsername"
+        android:id="@+id/inputName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Choose a username"
-        android:layout_marginBottom="12dp" />
-
-    <EditText
-        android:id="@+id/inputPassword"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Choose a password (min 4 chars)"
-        android:inputType="textPassword"
-        android:layout_marginBottom="12dp" />
-
-    <EditText
-        android:id="@+id/inputPasswordConfirm"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Confirm password"
-        android:inputType="textPassword"
-        android:layout_marginBottom="20dp" />
+        android:hint="Your name"
+        android:layout_marginBottom="16dp" />
 
     <Button
-        android:id="@+id/btnCreate"
+        android:id="@+id/btnContinue"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Create account" />
+        android:text="Continue" />
+
+    <Button
+        android:id="@+id/btnImport"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Import data from a backup file" />
 
     <TextView
         android:id="@+id/txtStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#C62828"
-        android:layout_marginTop="12dp" />
+        android:textColor="@color/danger"
+        android:layout_marginTop="8dp" />
 </LinearLayout>

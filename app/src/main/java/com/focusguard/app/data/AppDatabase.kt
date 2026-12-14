@@ -5,48 +5,40 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
+/**
+ * There is one local profile per device now (no login/signup), so there is
+ * one fixed database file: "focusguard.db" in the app's private storage.
+ * The user's display name lives separately in SharedPreferences (see
+ * ProfileManager) so importing a backup never overwrites it.
+ */
 @Database(
-    entities = [
-        AccountSettings::class,
-        FocusSession::class,
-        SessionRun::class,
-        ExtraTimeRequest::class,
-        AppUsageDaily::class
-    ],
-    version = 1,
+    entities = [FocusSession::class, SessionRun::class, ExtraTimeRequest::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
-    abstract fun accountDao(): AccountDao
     abstract fun sessionDao(): SessionDao
     abstract fun usageDao(): UsageDao
 
     companion object {
-        /**
-         * Each account gets its own physical database file: "<username>.db",
-         * stored under the app's private database directory. This is what
-         * keeps every account's data in a separate file on disk, as requested.
-         */
-        fun open(context: Context, username: String): AppDatabase {
-            val safeName = username.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "_")
-            return Room.databaseBuilder(
-                context.applicationContext,
-                AppDatabase::class.java,
-                "$safeName.db"
-            ).build()
+        private const val DB_NAME = "focusguard.db"
+
+        @Volatile private var instance: AppDatabase? = null
+
+        fun get(context: Context): AppDatabase = instance ?: synchronized(this) {
+            instance ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, DB_NAME)
+                // Schema changed (removed old account table); older installs rebuild clean.
+                .fallbackToDestructiveMigration()
+                .build()
+                .also { instance = it }
         }
 
-        /** Lists the usernames (derived from .db file names) that exist on this device. */
-        fun listLocalAccounts(context: Context): List<String> {
-            val dbDir = context.getDatabasePath("x").parentFile ?: return emptyList()
-            if (!dbDir.exists()) return emptyList()
-            return dbDir.listFiles { f -> f.isFile && f.name.endsWith(".db") }
-                ?.map { it.name.removeSuffix(".db") }
-                ?.sorted()
-                ?: emptyList()
-        }
+        fun dbFile(context: Context) = context.getDatabasePath(DB_NAME)
 
-        fun dbFile(context: Context, username: String) =
-            context.getDatabasePath("${username.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "_")}.db")
+        /** Used by BackupHelper when importing: replace the file, then drop the cached instance. */
+        fun resetInstance() {
+            instance?.close()
+            instance = null
+        }
     }
 }

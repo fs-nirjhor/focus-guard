@@ -10,9 +10,11 @@ import com.focusguard.app.databinding.ItemAppBinding
 data class AppEntry(val info: ApplicationInfo, val label: String, var selected: Boolean)
 
 class InstalledAppAdapter(
-    private val apps: List<AppEntry>,
+    private val allApps: List<AppEntry>,
     private val pm: PackageManager
 ) : RecyclerView.Adapter<InstalledAppAdapter.VH>() {
+
+    private var visible: List<AppEntry> = allApps
 
     inner class VH(val binding: ItemAppBinding) : RecyclerView.ViewHolder(binding.root)
 
@@ -22,7 +24,7 @@ class InstalledAppAdapter(
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
-        val entry = apps[position]
+        val entry = visible[position]
         holder.binding.txtAppName.text = entry.label
         holder.binding.imgIcon.setImageDrawable(pm.getApplicationIcon(entry.info))
         holder.binding.checkSelected.setOnCheckedChangeListener(null)
@@ -31,7 +33,28 @@ class InstalledAppAdapter(
         holder.binding.root.setOnClickListener { holder.binding.checkSelected.toggle() }
     }
 
-    override fun getItemCount() = apps.size
+    override fun getItemCount() = visible.size
 
-    fun selectedPackages(): List<String> = apps.filter { it.selected }.map { it.info.packageName }
+    fun filter(query: String) {
+        visible = if (query.isBlank()) allApps
+        else allApps.filter { it.label.contains(query, ignoreCase = true) }
+        notifyDataSetChanged()
+    }
+
+    fun selectAllVisible() {
+        visible.forEach { it.selected = true }
+        notifyDataSetChanged()
+    }
+
+    fun clearAll() {
+        allApps.forEach { it.selected = false }
+        notifyDataSetChanged()
+    }
+
+    fun selectMatching(predicate: (AppEntry) -> Boolean) {
+        allApps.filter(predicate).forEach { it.selected = true }
+        notifyDataSetChanged()
+    }
+
+    fun selectedPackages(): List<String> = allApps.filter { it.selected }.map { it.info.packageName }
 }
