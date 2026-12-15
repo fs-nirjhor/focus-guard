@@ -1,5 +1,6 @@
 package com.focusguard.app
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -11,7 +12,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.focusguard.app.databinding.ActivityPermissionsBinding
 
-/** Shown on first run, and reachable again later from Settings, to (re)grant everything needed. */
+/** Shown on first run (only if something's missing), and reachable again from Settings. */
 class PermissionsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityPermissionsBinding
@@ -22,20 +23,22 @@ class PermissionsActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.btnNotif.setOnClickListener {
+            if (notificationsGranted(this)) return@setOnClickListener
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 ActivityCompat.requestPermissions(this, arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
             }
         }
         binding.btnAccessibility.setOnClickListener {
+            if (accessibilityGranted(this)) return@setOnClickListener
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         binding.btnOverlay.setOnClickListener {
-            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
-            startActivity(intent)
+            if (Settings.canDrawOverlays(this)) return@setOnClickListener
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
         }
         binding.btnBattery.setOnClickListener {
-            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
-            startActivity(intent)
+            if (batteryExempt(this)) return@setOnClickListener
+            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
         }
         binding.btnContinue.setOnClickListener {
             startActivity(Intent(this, DashboardActivity::class.java))
@@ -49,19 +52,30 @@ class PermissionsActivity : AppCompatActivity() {
     }
 
     private fun refreshStatuses() {
-        val notifGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        binding.btnNotif.text = if (notifGranted) "Notifications: on" else "Allow notifications"
+        binding.btnNotif.text = if (notificationsGranted(this)) "Notifications: on" else "Allow notifications"
+        binding.btnAccessibility.text = if (accessibilityGranted(this)) "Accessibility: on" else "Turn on accessibility access"
+        binding.btnOverlay.text = if (Settings.canDrawOverlays(this)) "Display over apps: on" else "Allow display over other apps"
+        binding.btnBattery.text = if (batteryExempt(this)) "Battery optimization: already exempt" else "Exempt Focus Guard from battery optimization"
+    }
 
-        val enabledServices = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
-        val accEnabled = enabledServices.contains(packageName)
-        binding.btnAccessibility.text = if (accEnabled) "Accessibility: on" else "Turn on accessibility access"
+    companion object {
+        fun notificationsGranted(context: Context): Boolean =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
-        val overlayGranted = Settings.canDrawOverlays(this)
-        binding.btnOverlay.text = if (overlayGranted) "Display over apps: on" else "Allow display over other apps"
+        fun accessibilityGranted(context: Context): Boolean {
+            val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+            return enabled.contains(context.packageName)
+        }
 
-        val pm = getSystemService(PowerManager::class.java)
-        val batteryIgnored = pm?.isIgnoringBatteryOptimizations(packageName) ?: true
-        binding.btnBattery.text = if (batteryIgnored) "Battery optimization: already exempt" else "Exempt Focus Guard from battery optimization"
+        fun batteryExempt(context: Context): Boolean {
+            val pm = context.getSystemService(PowerManager::class.java)
+            return pm?.isIgnoringBatteryOptimizations(context.packageName) ?: true
+        }
+
+        /** Battery exemption is optional, so it's excluded from the "critical" check
+         *  that decides whether to skip this screen entirely on app launch. */
+        fun criticalGranted(context: Context): Boolean =
+            notificationsGranted(context) && accessibilityGranted(context) && Settings.canDrawOverlays(context)
     }
 }

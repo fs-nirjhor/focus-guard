@@ -31,9 +31,11 @@ class SessionAdapter(
         holder.binding.txtName.text = session.name
         val scheduleText = if (session.scheduleEnabled)
             " · starts at ${String.format("%02d:%02d", session.scheduleHour, session.scheduleMinute)}" else ""
+        val modeText = if (session.sessionMode == "STAY_IN") "Stay-in" else "Block"
+        val appsText = if (session.sessionMode == "STAY_IN") "$targetCount app(s) to stay in" else "$targetCount app(s) watched"
         holder.binding.txtDetails.text =
-            "${session.durationMinutes} min · reminder every ${session.reminderIntervalMinutes} min · " +
-            "$targetCount app(s) · ${session.alertTypes.replace(",", ", ")}$scheduleText"
+            "$modeText · ${session.durationMinutes} min · reminder every ${session.reminderIntervalMinutes} min · " +
+            "$appsText · ${session.alertTypes.replace(",", ", ")}$scheduleText"
 
         val isActiveSession = FocusTimerService.activeSessionId(context) == session.id
         val isRunning = isActiveSession && FocusTimerService.isSessionActive(context)

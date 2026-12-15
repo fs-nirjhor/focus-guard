@@ -28,7 +28,7 @@ class WelcomeActivity : AppCompatActivity() {
                         if (!ProfileManager.hasName(this@WelcomeActivity)) {
                             binding.txtStatus.text = "Data imported — please also enter a name to continue"
                         } else {
-                            goNext()
+                            routeOnwards()
                         }
                     }
                     .onFailure { binding.txtStatus.text = it.message }
@@ -42,7 +42,7 @@ class WelcomeActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         if (ProfileManager.hasName(this)) {
-            goNext()
+            routeOnwards()
             return
         }
 
@@ -53,7 +53,7 @@ class WelcomeActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             ProfileManager.setName(this, name)
-            goNext()
+            routeOnwards()
         }
 
         binding.btnImport.setOnClickListener {
@@ -65,8 +65,9 @@ class WelcomeActivity : AppCompatActivity() {
         }
     }
 
-    private fun goNext() {
-        startActivity(Intent(this, PermissionsActivity::class.java))
+    private fun routeOnwards() {
+        val target = if (PermissionsActivity.criticalGranted(this)) DashboardActivity::class.java else PermissionsActivity::class.java
+        startActivity(Intent(this, target))
         finish()
     }
 }

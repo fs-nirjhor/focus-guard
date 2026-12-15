@@ -27,6 +27,13 @@
         android:hint="Session name (e.g. Physics reading)" />
 
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Session type" android:layout_marginTop="16dp" android:textColor="@color/on_surface" />
+    <RadioGroup android:id="@+id/radioSessionMode" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <RadioButton android:id="@+id/radioModeBlock" android:text="Block distracting apps" android:checked="true" />
+        <RadioButton android:id="@+id/radioModeStayIn" android:text="Stay focused in one app (e.g. a class app)" />
+    </RadioGroup>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:text="Duration (minutes)" android:layout_marginTop="16dp" android:textColor="@color/on_surface" />
     <EditText
         android:id="@+id/inputDuration"
@@ -86,6 +93,14 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
         android:text="Choose apps to watch (0 selected)" />
+    <TextView
+        android:id="@+id/txtStayInHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Pick the app you want to stay in — you'll be reminded whenever you leave it."
+        android:textSize="12sp"
+        android:textColor="@color/on_surface_muted"
+        android:visibility="gone" />
 
     <Button
         android:id="@+id/btnSave"

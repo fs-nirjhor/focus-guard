@@ -1,11 +1,11 @@
 <resources>
-    <color name="primary">#2E7D32</color>
-    <color name="primary_variant">#1B5E20</color>
-    <color name="secondary">#00897B</color>
-    <color name="accent">#FF7043</color>
-    <color name="background">#F6F8F6</color>
+    <color name="primary">#0F1B3D</color>
+    <color name="primary_variant">#0B1430</color>
+    <color name="secondary">#22C7A9</color>
+    <color name="accent">#22C7A9</color>
+    <color name="background">#F6F8FB</color>
     <color name="surface">#FFFFFF</color>
-    <color name="on_surface">#1B1B1B</color>
-    <color name="on_surface_muted">#6B6B6B</color>
+    <color name="on_surface">#0F1B3D</color>
+    <color name="on_surface_muted">#5A6785</color>
     <color name="danger">#C62828</color>
 </resources>

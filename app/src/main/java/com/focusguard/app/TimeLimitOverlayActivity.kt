@@ -26,12 +26,12 @@ class TimeLimitOverlayActivity : AppCompatActivity() {
         binding.txtAppName.text = appLabel(targetPackage)
 
         binding.btnStart.setOnClickListener {
-            val minutes = binding.inputMinutes.text.toString().toIntOrNull()
-            if (minutes == null || minutes <= 0) {
-                android.widget.Toast.makeText(this, "Enter a valid number of minutes", android.widget.Toast.LENGTH_SHORT).show()
+            val seconds = parseDurationToSeconds(binding.inputMinutes.text.toString())
+            if (seconds == null || seconds <= 0) {
+                android.widget.Toast.makeText(this, "Enter a valid time, e.g. 5 or 1:30", android.widget.Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            FocusTimerService.start(this, targetPackage, minutes)
+            FocusTimerService.start(this, targetPackage, seconds)
             finish()
         }
 
@@ -40,6 +40,23 @@ class TimeLimitOverlayActivity : AppCompatActivity() {
             val homeIntent = Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME) }
             startActivity(homeIntent)
             finish()
+        }
+    }
+
+    /** "5" -> 300s (5 min). "1:30" -> 90s (1 min 30 sec). Returns null if unparseable. */
+    private fun parseDurationToSeconds(input: String): Int? {
+        val trimmed = input.trim()
+        if (trimmed.isBlank()) return null
+        return if (trimmed.contains(":")) {
+            val parts = trimmed.split(":")
+            if (parts.size != 2) return null
+            val mins = parts[0].toIntOrNull() ?: return null
+            val secs = parts[1].toIntOrNull() ?: return null
+            if (secs !in 0..59) return null
+            mins * 60 + secs
+        } else {
+            val mins = trimmed.toIntOrNull() ?: return null
+            mins * 60
         }
     }
 

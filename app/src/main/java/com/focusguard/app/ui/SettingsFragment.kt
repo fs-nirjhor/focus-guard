@@ -78,6 +78,21 @@ class SettingsFragment : Fragment() {
             FocusGuardApp.applyStoredTheme(requireContext())
         }
 
+        binding.checkOverlay.isChecked = ProfileManager.getOverlayEnabled(requireContext())
+        binding.radioOverlayStyle.visibility = if (binding.checkOverlay.isChecked) View.VISIBLE else View.GONE
+        when (ProfileManager.getOverlayStyle(requireContext())) {
+            "TOPBAR" -> binding.radioOverlayTopbar.isChecked = true
+            else -> binding.radioOverlayIsland.isChecked = true
+        }
+        binding.checkOverlay.setOnCheckedChangeListener { _, checked ->
+            ProfileManager.setOverlayEnabled(requireContext(), checked)
+            binding.radioOverlayStyle.visibility = if (checked) View.VISIBLE else View.GONE
+        }
+        binding.radioOverlayStyle.setOnCheckedChangeListener { _, checkedId ->
+            val style = if (checkedId == binding.radioOverlayTopbar.id) "TOPBAR" else "ISLAND"
+            ProfileManager.setOverlayStyle(requireContext(), style)
+        }
+
         binding.btnPermissions.setOnClickListener {
             startActivity(Intent(requireContext(), PermissionsActivity::class.java))
         }

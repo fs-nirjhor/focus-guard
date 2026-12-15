@@ -27,7 +27,10 @@ class SessionSetupActivity : AppCompatActivity() {
     private val appPickerLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             selectedPackages = result.data?.getStringArrayListExtra(AppSelectionActivity.EXTRA_RESULT) ?: emptyList()
-            binding.btnChooseApps.text = "Choose apps to watch (${selectedPackages.size} selected)"
+            val stayIn = binding.radioModeStayIn.isChecked
+            binding.btnChooseApps.text = if (stayIn)
+                "Choose the app to stay in (${selectedPackages.size} selected)" else
+                "Choose apps to watch (${selectedPackages.size} selected)"
         }
     }
 
@@ -41,6 +44,14 @@ class SessionSetupActivity : AppCompatActivity() {
             binding.txtTitle.text = "Edit focus session"
             binding.btnSave.text = "Save changes"
             loadForEdit(editingSessionId)
+        }
+
+        binding.radioSessionMode.setOnCheckedChangeListener { _, checkedId ->
+            val stayIn = checkedId == binding.radioModeStayIn.id
+            binding.txtStayInHint.visibility = if (stayIn) android.view.View.VISIBLE else android.view.View.GONE
+            binding.btnChooseApps.text = if (stayIn)
+                "Choose the app to stay in (${selectedPackages.size} selected)" else
+                "Choose apps to watch (${selectedPackages.size} selected)"
         }
 
         binding.checkSchedule.setOnCheckedChangeListener { _, checked ->
@@ -74,6 +85,11 @@ class SessionSetupActivity : AppCompatActivity() {
             binding.inputReminderInterval.setText(session.reminderIntervalMinutes.toString())
             binding.checkRepeat.isChecked = session.repeatReminder
 
+            val stayIn = session.sessionMode == "STAY_IN"
+            binding.radioModeStayIn.isChecked = stayIn
+            binding.radioModeBlock.isChecked = !stayIn
+            binding.txtStayInHint.visibility = if (stayIn) android.view.View.VISIBLE else android.view.View.GONE
+
             val types = session.alertTypes.split(",")
             binding.checkNotification.isChecked = types.contains("NOTIFICATION")
             binding.checkSound.isChecked = types.contains("SOUND")
@@ -88,7 +104,9 @@ class SessionSetupActivity : AppCompatActivity() {
             binding.txtScheduleNote.visibility = binding.btnPickTime.visibility
 
             selectedPackages = session.targetPackages.split(",").filter { it.isNotBlank() }
-            binding.btnChooseApps.text = "Choose apps to watch (${selectedPackages.size} selected)"
+            binding.btnChooseApps.text = if (stayIn)
+                "Choose the app to stay in (${selectedPackages.size} selected)" else
+                "Choose apps to watch (${selectedPackages.size} selected)"
         }
     }
 
@@ -127,6 +145,7 @@ class SessionSetupActivity : AppCompatActivity() {
             val session = FocusSession(
                 id = if (editingSessionId != -1L) editingSessionId else 0,
                 name = name,
+                sessionMode = if (binding.radioModeStayIn.isChecked) "STAY_IN" else "BLOCK",
                 durationMinutes = duration,
                 reminderIntervalMinutes = reminderInterval,
                 repeatReminder = binding.checkRepeat.isChecked,

@@ -33,6 +33,19 @@
         <RadioButton android:id="@+id/radioSystem" android:text="Follow system" android:checked="true" />
     </RadioGroup>
 
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Countdown while a timer runs" android:textStyle="bold" android:textColor="@color/on_surface" android:layout_marginTop="8dp" />
+    <CheckBox
+        android:id="@+id/checkOverlay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Show a live countdown on screen"
+        android:checked="true" />
+    <RadioGroup android:id="@+id/radioOverlayStyle" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="16dp">
+        <RadioButton android:id="@+id/radioOverlayIsland" android:text="Island (camera side)" android:checked="true" />
+        <RadioButton android:id="@+id/radioOverlayTopbar" android:text="Top bar" android:layout_marginStart="16dp" />
+    </RadioGroup>
+
     <Button
         android:id="@+id/btnPermissions"
         android:layout_width="match_parent"

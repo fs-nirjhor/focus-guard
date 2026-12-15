@@ -13,7 +13,10 @@ object SessionActivator {
     fun activate(context: Context, session: FocusSession) {
         val packages = session.targetPackages.split(",").map { it.trim() }.filter { it.isNotBlank() }.toSet()
         val alertTypes = session.alertTypes.split(",").map { it.trim() }.filter { it.isNotBlank() }.toSet()
-        FocusTimerService.activate(context, session.id, packages, alertTypes)
+        FocusTimerService.activate(
+            context, session.id, packages, alertTypes,
+            session.sessionMode, session.reminderIntervalMinutes, session.repeatReminder
+        )
 
         CoroutineScope(Dispatchers.IO).launch {
             val db = AppDatabase.get(context)

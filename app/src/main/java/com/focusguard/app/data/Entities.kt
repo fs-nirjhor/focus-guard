@@ -8,6 +8,7 @@ import androidx.room.PrimaryKey
 data class FocusSession(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
+    val sessionMode: String = "BLOCK", // BLOCK: watch & limit distracting apps. STAY_IN: alert when the user leaves the chosen app (e.g. a class app).
     val durationMinutes: Int,
     val reminderIntervalMinutes: Int,
     val repeatReminder: Boolean,
@@ -35,6 +36,6 @@ data class SessionRun(
 data class ExtraTimeRequest(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val packageName: String,
-    val minutesGranted: Int,
+    val secondsGranted: Int,
     val requestedAt: Long = System.currentTimeMillis()
 )

@@ -56,6 +56,15 @@
 - Social/Games প্রিসেট অ্যাপের নিজস্ব Android category + পরিচিত প্যাকেজ-নামের তালিকা মিলিয়ে কাজ করে — ১০০% সব অ্যাপ ধরতে নাও পারে, প্রয়োজনে ম্যানুয়ালি যোগ করা যাবে।
 - Full-screen alarm lock screen-এর উপর দেখাতে পারে, কিন্তু device-ভেদে (OEM battery restriction) কিছুটা আচরণ ভিন্ন হতে পারে।
 
+## সর্বশেষ আপডেট
+
+- **Stay-in-app mode ("class" ব্যবহার)**: Session type-এ "Stay focused in one app" বেছে নিলে, সেই app থেকে বের হলেই reminder আসবে — distraction block করার বদলে একটা নির্দিষ্ট app-এ (যেমন ক্লাসের app) থাকতে উৎসাহ দেয়। `service/AppMonitorAccessibilityService.kt`, `service/AlertFirer.kt`।
+- **সেকেন্ড-লেভেল টাইমিং**: blocked app-এ ঢোকার সময় এখন "1:30" (১ মিনিট ৩০ সেকেন্ড) বা শুধু "5" (৫ মিনিট) লেখা যায়। `TimeLimitOverlayActivity.kt`।
+- **লাইভ countdown overlay**: টপ বার বা island (ক্যামেরার পাশে) স্টাইলে, Settings থেকে on/off ও স্টাইল বদলানো যায়। `service/FocusTimerService.kt` (`showOverlayIfEnabled`), Settings ট্যাব।
+- **Bug fix**: "+ New focus session"-এ tap করলে যদি app বন্ধ হয়ে যাচ্ছে বলে মনে হয়, এটা ঠিক করার জন্য exact crash log (Logcat-এ "FATAL EXCEPTION" অংশ) লাগবে — কোডের স্ট্যাটিক রিভিউতে স্পষ্ট কারণ পাওয়া যায়নি। Android Studio-র Logcat ট্যাব থেকে বা `adb logcat *:E` দিয়ে সেই লাল stack trace অংশটা পাঠালে exact lineসহ ঠিক করে দেব।
+- **Permission আবার আবার না চাওয়া**: আগে app চালু হওয়ার সময় সবসময় Permissions স্ক্রিনে পাঠাতো। এখন সব critical permission (Notification, Accessibility, Overlay) আগে থেকেই থাকলে সরাসরি Dashboard-এ চলে যাবে। `WelcomeActivity.kt`, `PermissionsActivity.criticalGranted()`।
+- **নতুন logo**: আগের আইকনের বদলে navy শিল্ড + সাদা ফোকাস-রিং + টিল ক্রসহেয়ার, আপনার দেওয়া ডিজাইন অনুযায়ী হুবহু রিক্রিয়েট করা vector drawable। পুরো app-এর color theme ও navy/teal-এ আপডেট হয়েছে। `res/drawable/ic_launcher_*.xml`, `res/values(-night)/colors.xml`।
+
 ## পরের ধাপে যোগ করা যায়
 
 - Dashboard-এ daily/weekly usage chart

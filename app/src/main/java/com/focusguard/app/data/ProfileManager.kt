@@ -25,4 +25,20 @@ object ProfileManager {
     fun setThemeMode(context: Context, mode: String) {
         prefs(context).edit().putString(KEY_THEME, mode).apply()
     }
+
+    // ---- Countdown overlay (top bar / island) ----
+    private const val KEY_OVERLAY_ENABLED = "overlay_enabled"
+    private const val KEY_OVERLAY_STYLE = "overlay_style" // "TOPBAR" | "ISLAND"
+
+    fun getOverlayEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_OVERLAY_ENABLED, true)
+
+    fun setOverlayEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_OVERLAY_ENABLED, enabled).apply()
+    }
+
+    fun getOverlayStyle(context: Context): String = prefs(context).getString(KEY_OVERLAY_STYLE, "ISLAND") ?: "ISLAND"
+
+    fun setOverlayStyle(context: Context, style: String) {
+        prefs(context).edit().putString(KEY_OVERLAY_STYLE, style).apply()
+    }
 }
