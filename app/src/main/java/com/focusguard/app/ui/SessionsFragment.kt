@@ -45,7 +45,14 @@ class SessionsFragment : Fragment() {
         binding.recyclerSessions.adapter = adapter
 
         binding.btnNewSession.setOnClickListener {
-            startActivity(Intent(requireContext(), SessionSetupActivity::class.java))
+            try {
+                startActivity(Intent(requireContext(), SessionSetupActivity::class.java))
+            } catch (t: Throwable) {
+                android.util.Log.e("SessionsFragment", "Failed to open New Session screen", t)
+                android.widget.Toast.makeText(
+                    requireContext(), "Couldn't open: ${t.javaClass.simpleName} — ${t.message}", android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
         }
     }
 

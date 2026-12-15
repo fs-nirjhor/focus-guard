@@ -36,9 +36,23 @@ class SessionSetupActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivitySessionSetupBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        try {
+            binding = ActivitySessionSetupBinding.inflate(layoutInflater)
+            setContentView(binding.root)
+            setupScreen()
+        } catch (t: Throwable) {
+            // Never let this screen force-close the app — show exactly what broke instead.
+            android.util.Log.e("SessionSetupActivity", "Failed to open session setup", t)
+            android.widget.Toast.makeText(
+                this,
+                "Couldn't open this screen: ${t.javaClass.simpleName} — ${t.message}",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            finish()
+        }
+    }
 
+    private fun setupScreen() {
         editingSessionId = intent.getLongExtra(EXTRA_SESSION_ID, -1L)
         if (editingSessionId != -1L) {
             binding.txtTitle.text = "Edit focus session"
@@ -73,7 +87,16 @@ class SessionSetupActivity : AppCompatActivity() {
             appPickerLauncher.launch(intent)
         }
 
-        binding.btnSave.setOnClickListener { saveSession() }
+        binding.btnSave.setOnClickListener {
+            try {
+                saveSession()
+            } catch (t: Throwable) {
+                android.util.Log.e("SessionSetupActivity", "Failed to save session", t)
+                android.widget.Toast.makeText(
+                    this, "Couldn't save: ${t.javaClass.simpleName} — ${t.message}", android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        }
     }
 
     private fun loadForEdit(id: Long) {
