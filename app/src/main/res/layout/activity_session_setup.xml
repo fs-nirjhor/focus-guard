@@ -29,8 +29,8 @@
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:text="Session type" android:layout_marginTop="16dp" android:textColor="@color/on_surface" />
     <RadioGroup android:id="@+id/radioSessionMode" android:layout_width="match_parent" android:layout_height="wrap_content">
-        <RadioButton android:id="@+id/radioModeBlock" android:text="Block distracting apps" android:checked="true" />
-        <RadioButton android:id="@+id/radioModeStayIn" android:text="Stay focused in one app (e.g. a class app)" />
+        <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/radioModeBlock" android:text="Block distracting apps" android:checked="true" />
+        <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/radioModeStayIn" android:text="Stay focused in one app (e.g. a class app)" />
     </RadioGroup>
 
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -61,10 +61,10 @@
 
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:text="Alert type (choose any combination)" android:layout_marginTop="16dp" android:textColor="@color/on_surface" />
-    <CheckBox android:id="@+id/checkNotification" android:text="Notification" android:checked="true" />
-    <CheckBox android:id="@+id/checkSound" android:text="Sound" />
-    <CheckBox android:id="@+id/checkVibration" android:text="Vibration" />
-    <CheckBox android:id="@+id/checkFullScreen" android:text="Full-screen alarm" />
+    <CheckBox android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/checkNotification" android:text="Notification" android:checked="true" />
+    <CheckBox android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/checkSound" android:text="Sound" />
+    <CheckBox android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/checkVibration" android:text="Vibration" />
+    <CheckBox android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/checkFullScreen" android:text="Full-screen alarm" />
 
     <CheckBox
         android:id="@+id/checkSchedule"
