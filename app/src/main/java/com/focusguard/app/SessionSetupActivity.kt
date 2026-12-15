@@ -43,13 +43,26 @@ class SessionSetupActivity : AppCompatActivity() {
         } catch (t: Throwable) {
             // Never let this screen force-close the app — show exactly what broke instead.
             android.util.Log.e("SessionSetupActivity", "Failed to open session setup", t)
-            android.widget.Toast.makeText(
-                this,
-                "Couldn't open this screen: ${t.javaClass.simpleName} — ${t.message}",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
-            finish()
+            showErrorDialog("Couldn't open this screen", t) { finish() }
         }
+    }
+
+    /** Full, scrollable, selectable stack trace — a Toast truncates long messages and hides the real "Caused by" line. */
+    private fun showErrorDialog(title: String, t: Throwable, onDismiss: (() -> Unit)? = null) {
+        val scroll = android.widget.ScrollView(this)
+        val text = android.widget.TextView(this).apply {
+            setPadding(40, 24, 40, 24)
+            setTextIsSelectable(true)
+            textSize = 12f
+            text = android.util.Log.getStackTraceString(t)
+        }
+        scroll.addView(text)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(scroll)
+            .setPositiveButton("OK") { _, _ -> onDismiss?.invoke() }
+            .setCancelable(onDismiss == null)
+            .show()
     }
 
     private fun setupScreen() {
@@ -92,9 +105,7 @@ class SessionSetupActivity : AppCompatActivity() {
                 saveSession()
             } catch (t: Throwable) {
                 android.util.Log.e("SessionSetupActivity", "Failed to save session", t)
-                android.widget.Toast.makeText(
-                    this, "Couldn't save: ${t.javaClass.simpleName} — ${t.message}", android.widget.Toast.LENGTH_LONG
-                ).show()
+                showErrorDialog("Couldn't save", t)
             }
         }
     }
